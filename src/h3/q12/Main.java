@@ -1,29 +1,72 @@
 package h3.q12;
 
-import javax.swing.tree.TreeNode;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.StreamTokenizer;
 import java.util.*;
 
 public class Main {
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        int n = input.nextInt();
-        TreeNode[] nodes = new TreeNode[n];
-        Arrays.setAll(nodes, i -> new TreeNode());
-        for (int i = 0; i < n - 1; i++) {
-            int u = input.nextInt();
-            int v = input.nextInt();
-            nodes[u].neighbors.add(nodes[v]);
-            nodes[v].neighbors.add(nodes[u]);
-        }
-        Set<TreeNode> visited = new HashSet<>();
 
+    static StreamTokenizer st = new StreamTokenizer(new BufferedReader(new InputStreamReader(System.in)));
+
+    static int nextInt() {
+        try {
+            st.nextToken();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return (int) st.nval;
     }
-
-    static class TreeNode {
-        List<TreeNode> neighbors;
-
-        TreeNode() {
-            neighbors = new ArrayList<>();
+    public static void main(String[] args) {
+        int n = nextInt();
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            graph.add(new ArrayList<>());
         }
+        for (int i = 0; i < n - 1; i++) {
+            int u = nextInt() - 1;
+            int v = nextInt() - 1;
+            graph.get(u).add(v);
+            graph.get(v).add(u);
+        }
+        boolean[] visited = new boolean[n];
+        Deque<Integer> deque = new ArrayDeque<>();
+        deque.offer(0);
+        visited[0] = true;
+        int firstEndPoint = 0;
+        while (!deque.isEmpty()) {
+            int size = deque.size();
+            firstEndPoint = deque.peek();
+            for (int i = 0; i < size; i++) {
+                int poll = deque.poll();
+                for (int neighbor : graph.get(poll)) {
+                    if (visited[neighbor]) {
+                        continue;
+                    }
+                    deque.offer(neighbor);
+                    visited[poll] = true;
+                }
+            }
+        }
+
+        int ans = 0;
+        visited = new boolean[n];
+        deque.offer(firstEndPoint);
+        visited[firstEndPoint] = true;
+        while (!deque.isEmpty()) {
+            ans++;
+            int size = deque.size();
+            for (int i = 0; i < size; i++) {
+                int poll = deque.poll();
+                for (int neighbor : graph.get(poll)) {
+                    if (visited[neighbor]) {
+                        continue;
+                    }
+                    deque.offer(neighbor);
+                    visited[poll] = true;
+                }
+            }
+        }
+        System.out.println(ans - 1);
     }
 }
